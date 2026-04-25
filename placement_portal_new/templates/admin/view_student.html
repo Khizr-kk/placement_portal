@@ -1,0 +1,80 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}{{ student.full_name }} — Admin{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Admin Panel</div>
+<a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('admin.companies') }}"><i class="bi bi-building"></i> Companies</a>
+<a class="sidebar-link active" href="{{ url_for('admin.students') }}"><i class="bi bi-people"></i> Students</a>
+<a class="sidebar-link" href="{{ url_for('admin.drives') }}"><i class="bi bi-briefcase"></i> Drives</a>
+<a class="sidebar-link" href="{{ url_for('admin.applications') }}"><i class="bi bi-file-earmark-text"></i> Applications</a>
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin.students') }}" style="color:var(--text-muted);font-size:.875rem;"><i class="bi bi-arrow-left me-1"></i>Back to Students</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body text-center" style="padding:2rem;">
+        <div style="width:72px;height:72px;border-radius:50%;background:var(--accent-glow);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.75rem;">
+          {{ student.full_name[0].upper() }}
+        </div>
+        <h3 style="margin-bottom:.25rem;">{{ student.full_name }}</h3>
+        <p style="color:var(--text-muted);font-size:.875rem;">{{ student.user.email }}</p>
+        {% if student.is_blacklisted %}
+          <span class="badge badge-rejected">Blacklisted</span>
+        {% else %}
+          <span class="badge badge-approved">Active</span>
+        {% endif %}
+      </div>
+      <div class="card-body" style="border-top:1px solid var(--border);padding-top:1.25rem;">
+        <div class="row g-2" style="font-size:.875rem;">
+          <div class="col-6" style="color:var(--text-muted);">Roll No.</div>
+          <div class="col-6" style="text-align:right;font-weight:500;">{{ student.roll_number }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Department</div>
+          <div class="col-6" style="text-align:right;">{{ student.department or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Batch</div>
+          <div class="col-6" style="text-align:right;">{{ student.batch_year or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">CGPA</div>
+          <div class="col-6" style="text-align:right;font-weight:600;color:var(--success);">{{ "%.2f"|format(student.cgpa) if student.cgpa else '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Phone</div>
+          <div class="col-6" style="text-align:right;">{{ student.phone or '—' }}</div>
+        </div>
+        {% if student.resume_filename %}
+        <a href="{{ url_for('student.download_resume', filename=student.resume_filename) }}" class="btn btn-outline-primary w-100 mt-3 btn-sm">
+          <i class="bi bi-download me-1"></i>Download Resume
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Application History</div>
+      {% if applications %}
+      <div class="table-responsive" style="border:none;border-radius:0;">
+        <table class="table mb-0">
+          <thead><tr><th>Drive</th><th>Company</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td style="font-weight:500;">{{ app.drive.job_title }}</td>
+              <td style="color:var(--text-secondary);">{{ app.drive.company.company_name }}</td>
+              <td style="color:var(--text-muted);font-size:.85rem;">{{ app.application_date.strftime('%d %b %Y') }}</td>
+              <td><span class="badge badge-{{ app.status }}">{{ app.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state card-body"><div class="empty-icon">📄</div><p>No applications yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

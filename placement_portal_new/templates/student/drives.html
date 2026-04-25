@@ -1,0 +1,96 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Browse Drives{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Student</div>
+<a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link active" href="{{ url_for('student.drives') }}"><i class="bi bi-briefcase"></i> Browse Drives</a>
+<a class="sidebar-link" href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a class="sidebar-link" href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
+<a class="sidebar-link" href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Browse Drives</h2>
+  <p>Active placement opportunities open for application</p>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body" style="padding:1rem 1.5rem;">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Search</label>
+        <input type="text" name="search" class="form-control" placeholder="Job title or skills…" value="{{ search }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Type</label>
+        <select name="job_type" class="form-select">
+          <option value="">All types</option>
+          <option value="Full-time" {% if job_type=='Full-time' %}selected{% endif %}>Full-time</option>
+          <option value="Internship" {% if job_type=='Internship' %}selected{% endif %}>Internship</option>
+          <option value="Part-time" {% if job_type=='Part-time' %}selected{% endif %}>Part-time</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if drives %}
+<div class="row g-3">
+  {% for drive in drives %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100" style="transition:all .25s;">
+      <div class="card-body" style="padding:1.5rem;">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge" style="background:var(--bg-surface);color:var(--text-muted);border:1px solid var(--border);">{{ drive.job_type or 'Full-time' }}</span>
+          {% if drive.id in applied_ids %}
+            <span class="badge badge-applied">Applied</span>
+          {% endif %}
+        </div>
+        <h4 style="margin-bottom:.3rem;">{{ drive.job_title }}</h4>
+        <p style="color:var(--text-secondary);font-size:.875rem;margin-bottom:.75rem;">{{ drive.company.company_name }}</p>
+
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;font-size:.85rem;">
+          {% if drive.package_lpa %}
+          <span style="color:var(--success);font-weight:700;">₹{{ "%.1f"|format(drive.package_lpa) }} LPA</span>
+          {% endif %}
+          {% if drive.location %}
+          <span style="color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>{{ drive.location }}</span>
+          {% endif %}
+        </div>
+
+        {% if drive.required_skills %}
+        <div style="margin-bottom:1rem;">
+          {% for skill in drive.required_skills.split(',')[:3] %}
+          <span style="display:inline-block;background:var(--bg-surface);border:1px solid var(--border);border-radius:99px;padding:.2rem .65rem;font-size:.75rem;color:var(--text-secondary);margin:.15rem .1rem;">{{ skill.strip() }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:1.25rem;">
+          <i class="bi bi-calendar3 me-1"></i>Deadline: {{ drive.application_deadline.strftime('%d %b %Y') }}
+          {% if drive.min_cgpa %} &nbsp;·&nbsp; Min CGPA: {{ drive.min_cgpa }}{% endif %}
+        </div>
+
+        {% if drive.id in applied_ids %}
+          <button class="btn btn-outline-secondary w-100" disabled>Already Applied</button>
+        {% else %}
+          {% if student.cgpa and student.cgpa < drive.min_cgpa %}
+            <button class="btn btn-outline-secondary w-100" disabled title="CGPA too low">Not Eligible</button>
+          {% else %}
+            <a href="{{ url_for('student.view_drive', drive_id=drive.id) }}" class="btn btn-primary w-100">View & Apply</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card"><div class="card-body"><div class="empty-icon">🔍</div><h4>No drives found</h4><p>Try a different search or check back later.</p></div></div>
+{% endif %}
+{% endblock %}

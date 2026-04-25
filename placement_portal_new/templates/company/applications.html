@@ -1,0 +1,126 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Applicants — {{ drive.job_title }}{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Company</div>
+<a class="sidebar-link" href="{{ url_for('company.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link active" href="{{ url_for('company.drives') }}"><i class="bi bi-briefcase"></i> My Drives</a>
+<a class="sidebar-link" href="{{ url_for('company.create_drive') }}"><i class="bi bi-plus-circle"></i> Post Drive</a>
+<a class="sidebar-link" href="{{ url_for('company.profile') }}"><i class="bi bi-building"></i> Company Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('company.drives') }}" style="color:var(--text-muted);font-size:.875rem;">
+    <i class="bi bi-arrow-left me-1"></i>Back to Drives
+  </a>
+</div>
+
+<div class="page-header">
+  <h2>{{ drive.job_title }}</h2>
+  <p>{{ applications|length }} application(s) received</p>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+  <div class="card-body" style="padding:1rem 1.5rem;">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Filter by Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          <option value="applied"     {% if status_filter=='applied' %}selected{% endif %}>Applied</option>
+          <option value="shortlisted" {% if status_filter=='shortlisted' %}selected{% endif %}>Shortlisted</option>
+          <option value="selected"    {% if status_filter=='selected' %}selected{% endif %}>Selected</option>
+          <option value="rejected"    {% if status_filter=='rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if applications %}
+<div class="row g-3">
+  {% for app in applications %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body" style="padding:1.5rem;">
+        <div class="row align-items-start">
+          <div class="col-md-8">
+            <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:.75rem;">
+              <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-glow);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;flex-shrink:0;">
+                {{ app.student.full_name[0].upper() }}
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:1rem;">{{ app.student.full_name }}</div>
+                <div style="font-size:.8rem;color:var(--text-muted);">
+                  {{ app.student.roll_number }} &nbsp;·&nbsp; {{ app.student.department or '' }}
+                  {% if app.student.cgpa %} &nbsp;·&nbsp; CGPA: <span style="color:var(--success);font-weight:600;">{{ "%.2f"|format(app.student.cgpa) }}</span>{% endif %}
+                </div>
+              </div>
+            </div>
+
+            {% if app.student.skills %}
+            <div style="margin-bottom:.75rem;">
+              {% for skill in app.student.skills.split(',')[:5] %}
+              <span style="display:inline-block;background:var(--bg-surface);border:1px solid var(--border);border-radius:99px;padding:.2rem .6rem;font-size:.72rem;color:var(--text-secondary);margin:.15rem .1rem;">{{ skill.strip() }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if app.cover_letter %}
+            <div style="font-size:.875rem;color:var(--text-secondary);background:var(--bg-surface);padding:.75rem 1rem;border-radius:var(--radius-sm);border-left:3px solid var(--accent);margin-top:.5rem;white-space:pre-line;">
+              {{ app.cover_letter[:300] }}{% if app.cover_letter|length > 300 %}…{% endif %}
+            </div>
+            {% endif %}
+
+            <div style="margin-top:.75rem;font-size:.8rem;color:var(--text-muted);">
+              Applied {{ app.application_date.strftime('%d %b %Y') }}
+              {% if app.student.resume_filename %}
+              &nbsp;·&nbsp;
+              <a href="{{ url_for('student.download_resume', filename=app.student.resume_filename) }}" style="color:var(--accent);">
+                <i class="bi bi-download me-1"></i>Resume
+              </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-4" style="padding-left:1.5rem;border-left:1px solid var(--border);">
+            <div style="margin-bottom:.75rem;">
+              <span class="badge badge-{{ app.status }}" style="font-size:.8rem;">{{ app.status }}</span>
+            </div>
+            <form method="POST" action="{{ url_for('company.update_application', app_id=app.id) }}">
+              <div class="mb-2">
+                <label class="form-label">Update Status</label>
+                <select name="status" class="form-select form-select-sm">
+                  {% for s in ['applied','shortlisted','selected','rejected'] %}
+                  <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Remarks</label>
+                <input type="text" name="remarks" class="form-control form-control-sm" value="{{ app.remarks or '' }}" placeholder="Optional note…" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm w-100">Update</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+  <div class="card-body">
+    <div class="empty-icon">👥</div>
+    <h4>No applicants yet</h4>
+    <p>Applications will appear here once students apply.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

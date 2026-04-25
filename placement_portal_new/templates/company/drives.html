@@ -1,0 +1,64 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}My Drives{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Company</div>
+<a class="sidebar-link" href="{{ url_for('company.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link active" href="{{ url_for('company.drives') }}"><i class="bi bi-briefcase"></i> My Drives</a>
+<a class="sidebar-link" href="{{ url_for('company.create_drive') }}"><i class="bi bi-plus-circle"></i> Post Drive</a>
+<a class="sidebar-link" href="{{ url_for('company.profile') }}"><i class="bi bi-building"></i> Company Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h2>My Drives</h2>
+    <p>All placement drives posted by {{ company.company_name }}</p>
+  </div>
+  <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary"><i class="bi bi-plus me-1"></i>Post Drive</a>
+</div>
+
+{% if drives %}
+<div class="row g-3">
+  {% for drive in drives %}
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body" style="padding:1.5rem;">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge badge-{{ drive.status }}">{{ drive.status }}</span>
+          <span style="font-size:.8rem;color:var(--text-muted);">{{ drive.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+        <h4 style="margin-bottom:.3rem;">{{ drive.job_title }}</h4>
+        <p style="color:var(--text-secondary);font-size:.875rem;margin-bottom:1rem;">
+          {{ drive.job_type or '' }}{% if drive.location %} · {{ drive.location }}{% endif %}
+        </p>
+        <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:1.25rem;">
+          Deadline: {{ drive.application_deadline.strftime('%d %b %Y') }}
+          {% if drive.package_lpa %}&nbsp;·&nbsp;<span style="color:var(--success);font-weight:700;">₹{{ "%.1f"|format(drive.package_lpa) }} LPA</span>{% endif %}
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{{ url_for('company.view_applications', drive_id=drive.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-people me-1"></i>Applicants
+          </a>
+          {% if drive.status != 'closed' %}
+          <a href="{{ url_for('company.edit_drive', drive_id=drive.id) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+          <form method="POST" action="{{ url_for('company.close_drive', drive_id=drive.id) }}">
+            <button class="btn btn-outline-secondary btn-sm">Close</button>
+          </form>
+          {% endif %}
+          <form method="POST" action="{{ url_for('company.delete_drive', drive_id=drive.id) }}"
+                onsubmit="return confirm('Delete this drive?')">
+            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card"><div class="card-body"><div class="empty-icon">💼</div><h4>No drives yet</h4><p><a href="{{ url_for('company.create_drive') }}">Post your first drive</a></p></div></div>
+{% endif %}
+{% endblock %}

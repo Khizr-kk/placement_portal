@@ -1,0 +1,92 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Students — Admin{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Admin Panel</div>
+<a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('admin.companies') }}"><i class="bi bi-building"></i> Companies</a>
+<a class="sidebar-link active" href="{{ url_for('admin.students') }}"><i class="bi bi-people"></i> Students</a>
+<a class="sidebar-link" href="{{ url_for('admin.drives') }}"><i class="bi bi-briefcase"></i> Drives</a>
+<a class="sidebar-link" href="{{ url_for('admin.applications') }}"><i class="bi bi-file-earmark-text"></i> Applications</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Students</h2>
+  <p>Browse and manage student accounts</p>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body" style="padding:1rem 1.5rem;">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Search</label>
+        <input type="text" name="search" class="form-control" placeholder="Name, roll number, email…" value="{{ search }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All departments</option>
+          {% for dept in departments %}
+          <option value="{{ dept }}" {% if dept_filter==dept %}selected{% endif %}>{{ dept }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if students %}
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr><th>Student</th><th>Roll No.</th><th>Department</th><th>CGPA</th><th>Batch</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for student in students %}
+      <tr>
+        <td>
+          <div style="font-weight:600;">{{ student.full_name }}</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">{{ student.user.email }}</div>
+        </td>
+        <td style="font-family:monospace;font-size:.875rem;">{{ student.roll_number }}</td>
+        <td style="color:var(--text-secondary);font-size:.875rem;">{{ student.department or '—' }}</td>
+        <td>
+          {% if student.cgpa %}
+            <span style="color:{% if student.cgpa >= 8 %}var(--success){% elif student.cgpa >= 6 %}var(--warning){% else %}var(--danger){% endif %};font-weight:600;">
+              {{ "%.2f"|format(student.cgpa) }}
+            </span>
+          {% else %}—{% endif %}
+        </td>
+        <td style="color:var(--text-secondary);">{{ student.batch_year or '—' }}</td>
+        <td>
+          {% if student.is_blacklisted %}
+            <span class="badge badge-rejected">Blacklisted</span>
+          {% else %}
+            <span class="badge badge-approved">Active</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="d-flex gap-1">
+            <a href="{{ url_for('admin.view_student', student_id=student.id) }}" class="btn btn-outline-secondary btn-sm">View</a>
+            <form method="POST" action="{{ url_for('admin.blacklist_student', student_id=student.id) }}">
+              <button class="btn btn-outline-secondary btn-sm">{{ 'Unblacklist' if student.is_blacklisted else 'Blacklist' }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}"
+                  onsubmit="return confirm('Delete {{ student.full_name }}?')">
+              <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state card"><div class="card-body"><div class="empty-icon">🎓</div><h4>No students found</h4><p>Try adjusting your filters.</p></div></div>
+{% endif %}
+{% endblock %}

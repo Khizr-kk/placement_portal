@@ -1,0 +1,115 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Student</div>
+<a class="sidebar-link active" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('student.drives') }}"><i class="bi bi-briefcase"></i> Browse Drives</a>
+<a class="sidebar-link" href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a class="sidebar-link" href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
+<a class="sidebar-link" href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Hello, {{ student.full_name.split()[0] }} 👋</h2>
+  <p>Here's what's happening with your placements</p>
+</div>
+
+<!-- QUICK STATS -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-briefcase"></i></div>
+      <div class="stat-value">{{ approved_drives|length }}</div>
+      <div class="stat-label">Open Drives</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon cyan"><i class="bi bi-send"></i></div>
+      <div class="stat-value">{{ my_applications|length }}</div>
+      <div class="stat-label">Applied</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-star"></i></div>
+      <div class="stat-value">{{ my_applications|selectattr('status','eq','shortlisted')|list|length }}</div>
+      <div class="stat-label">Shortlisted</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-trophy"></i></div>
+      <div class="stat-value">{{ my_applications|selectattr('status','eq','selected')|list|length }}</div>
+      <div class="stat-label">Selected</div>
+    </div>
+  </div>
+</div>
+
+<!-- OPEN DRIVES -->
+<div class="card mb-4">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    Open Drives
+    <a href="{{ url_for('student.drives') }}" class="btn btn-outline-secondary btn-sm">View all</a>
+  </div>
+  {% if approved_drives %}
+  <div class="card-body p-0">
+    <div class="table-responsive" style="border:none;border-radius:0;">
+      <table class="table mb-0">
+        <thead><tr><th>Role</th><th>Company</th><th>Package</th><th>Deadline</th><th></th></tr></thead>
+        <tbody>
+          {% for drive in approved_drives[:5] %}
+          <tr>
+            <td style="font-weight:600;">{{ drive.job_title }}</td>
+            <td style="color:var(--text-secondary);">{{ drive.company.company_name }}</td>
+            <td style="color:var(--success);font-weight:600;">{{ "₹%.1f LPA"|format(drive.package_lpa) if drive.package_lpa else '—' }}</td>
+            <td style="color:var(--text-muted);font-size:.85rem;">{{ drive.application_deadline.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if drive.id in applied_ids %}
+                <span class="badge badge-applied">Applied</span>
+              {% else %}
+                <a href="{{ url_for('student.view_drive', drive_id=drive.id) }}" class="btn btn-primary btn-sm">Apply</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state card-body"><div class="empty-icon">🔍</div><p>No open drives right now. Check back soon!</p></div>
+  {% endif %}
+</div>
+
+<!-- RECENT APPLICATIONS -->
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    Recent Applications
+    <a href="{{ url_for('student.applications') }}" class="btn btn-outline-secondary btn-sm">View all</a>
+  </div>
+  {% if my_applications %}
+  <div class="card-body p-0">
+    <div class="table-responsive" style="border:none;border-radius:0;">
+      <table class="table mb-0">
+        <thead><tr><th>Drive</th><th>Company</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for app in my_applications[:5] %}
+          <tr>
+            <td style="font-weight:500;">{{ app.drive.job_title }}</td>
+            <td style="color:var(--text-secondary);">{{ app.drive.company.company_name }}</td>
+            <td style="color:var(--text-muted);font-size:.85rem;">{{ app.application_date.strftime('%d %b %Y') }}</td>
+            <td><span class="badge badge-{{ app.status }}">{{ app.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state card-body"><div class="empty-icon">📄</div><p>You haven't applied to any drives yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

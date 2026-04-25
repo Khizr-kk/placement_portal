@@ -1,0 +1,84 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}{{ drive.job_title }} — Admin{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Admin Panel</div>
+<a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('admin.companies') }}"><i class="bi bi-building"></i> Companies</a>
+<a class="sidebar-link" href="{{ url_for('admin.students') }}"><i class="bi bi-people"></i> Students</a>
+<a class="sidebar-link active" href="{{ url_for('admin.drives') }}"><i class="bi bi-briefcase"></i> Drives</a>
+<a class="sidebar-link" href="{{ url_for('admin.applications') }}"><i class="bi bi-file-earmark-text"></i> Applications</a>
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin.drives') }}" style="color:var(--text-muted);font-size:.875rem;"><i class="bi bi-arrow-left me-1"></i>Back to Drives</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <div style="margin-bottom:1rem;">
+          <span class="badge badge-{{ drive.status }} mb-2">{{ drive.status }}</span>
+          <h3>{{ drive.job_title }}</h3>
+          <p style="color:var(--text-secondary);">{{ drive.company.company_name }}</p>
+        </div>
+        <div class="row g-2" style="font-size:.875rem;">
+          <div class="col-6" style="color:var(--text-muted);">Package</div>
+          <div class="col-6" style="text-align:right;color:var(--success);font-weight:700;">{{ "₹%.1f LPA"|format(drive.package_lpa) if drive.package_lpa else '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Type</div>
+          <div class="col-6" style="text-align:right;">{{ drive.job_type or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Location</div>
+          <div class="col-6" style="text-align:right;">{{ drive.location or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Min CGPA</div>
+          <div class="col-6" style="text-align:right;">{{ drive.min_cgpa or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Deadline</div>
+          <div class="col-6" style="text-align:right;">{{ drive.application_deadline.strftime('%d %b %Y') }}</div>
+        </div>
+        {% if drive.status == 'pending' %}
+        <div class="d-flex gap-2 mt-3">
+          <form method="POST" action="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" class="flex-fill">
+            <button class="btn btn-success w-100">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" class="flex-fill">
+            <button class="btn btn-outline-danger w-100">Reject</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">Description</div>
+      <div class="card-body" style="font-size:.875rem;color:var(--text-secondary);white-space:pre-line;">{{ drive.job_description }}</div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Applications ({{ applications|length }})</div>
+      {% if applications %}
+      <div class="table-responsive" style="border:none;border-radius:0;">
+        <table class="table mb-0">
+          <thead><tr><th>Student</th><th>Roll No.</th><th>CGPA</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td style="font-weight:500;">{{ app.student.full_name }}</td>
+              <td style="font-family:monospace;font-size:.85rem;">{{ app.student.roll_number }}</td>
+              <td style="color:var(--success);font-weight:600;">{{ "%.2f"|format(app.student.cgpa) if app.student.cgpa else '—' }}</td>
+              <td style="color:var(--text-muted);font-size:.85rem;">{{ app.application_date.strftime('%d %b %Y') }}</td>
+              <td><span class="badge badge-{{ app.status }}">{{ app.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state card-body"><div class="empty-icon">📄</div><p>No applications yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

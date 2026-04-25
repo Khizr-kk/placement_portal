@@ -1,0 +1,72 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Post New Drive{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Company</div>
+<a class="sidebar-link" href="{{ url_for('company.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('company.drives') }}"><i class="bi bi-briefcase"></i> My Drives</a>
+<a class="sidebar-link active" href="{{ url_for('company.create_drive') }}"><i class="bi bi-plus-circle"></i> Post Drive</a>
+<a class="sidebar-link" href="{{ url_for('company.profile') }}"><i class="bi bi-building"></i> Company Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Post a New Drive</h2>
+  <p>Fill in the details — it will be sent for admin approval before going live.</p>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <div class="card-body" style="padding:2rem;">
+    <form method="POST" action="{{ url_for('company.create_drive') }}">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Job Title <span style="color:var(--danger);">*</span></label>
+          <input type="text" name="job_title" class="form-control" placeholder="Software Engineer" required />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Job Type</label>
+          <select name="job_type" class="form-select">
+            <option value="">Select</option>
+            <option>Full-time</option>
+            <option>Internship</option>
+            <option>Part-time</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Package (LPA)</label>
+          <input type="number" step="0.1" name="package_lpa" class="form-control" placeholder="12.5" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control" placeholder="Bangalore / Remote" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Min CGPA Required</label>
+          <input type="number" step="0.1" name="min_cgpa" class="form-control" placeholder="7.0" min="0" max="10" value="0" />
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">Application Deadline <span style="color:var(--danger);">*</span></label>
+          <input type="date" name="application_deadline" class="form-control" required />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Required Skills <span style="color:var(--text-muted);font-weight:400;">(comma-separated)</span></label>
+          <input type="text" name="required_skills" class="form-control" placeholder="Python, SQL, Django, REST APIs" />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Job Description <span style="color:var(--danger);">*</span></label>
+          <textarea name="job_description" class="form-control" rows="5" placeholder="Describe the role, responsibilities, and what you're looking for…" required></textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Eligibility Criteria</label>
+          <textarea name="eligibility_criteria" class="form-control" rows="3" placeholder="Branches eligible, graduation year, other criteria…"></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Submit for Approval</button>
+        <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

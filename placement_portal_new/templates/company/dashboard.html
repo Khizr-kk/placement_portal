@@ -1,0 +1,91 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Company Dashboard{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Company</div>
+<a class="sidebar-link active" href="{{ url_for('company.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('company.drives') }}"><i class="bi bi-briefcase"></i> My Drives</a>
+<a class="sidebar-link" href="{{ url_for('company.create_drive') }}"><i class="bi bi-plus-circle"></i> Post Drive</a>
+<a class="sidebar-link" href="{{ url_for('company.profile') }}"><i class="bi bi-building"></i> Company Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>{{ company.company_name }}</h2>
+  <p>Company recruitment dashboard</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon cyan"><i class="bi bi-briefcase"></i></div>
+      <div class="stat-value">{{ drive_stats|length }}</div>
+      <div class="stat-label">Total Drives</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+      <div class="stat-value">{{ total_applicants }}</div>
+      <div class="stat-label">Total Applicants</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-trophy"></i></div>
+      <div class="stat-value">{{ selected }}</div>
+      <div class="stat-label">Students Selected</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+      <div class="stat-value">{{ drive_stats|selectattr('drive.status','eq','pending')|list|length }}</div>
+      <div class="stat-label">Pending Approval</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    Your Placement Drives
+    <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>Post Drive</a>
+  </div>
+  {% if drive_stats %}
+  <div class="table-responsive" style="border:none;border-radius:0;">
+    <table class="table mb-0">
+      <thead><tr><th>Drive</th><th>Applicants</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in drive_stats %}
+        <tr>
+          <td>
+            <div style="font-weight:600;">{{ item.drive.job_title }}</div>
+            <div style="font-size:.8rem;color:var(--text-muted);">{{ item.drive.job_type or '' }}{% if item.drive.location %} · {{ item.drive.location }}{% endif %}</div>
+          </td>
+          <td>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:1.1rem;">{{ item.applicants }}</span>
+          </td>
+          <td style="color:var(--text-muted);font-size:.85rem;">{{ item.drive.application_deadline.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ item.drive.status }}">{{ item.drive.status }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('company.view_applications', drive_id=item.drive.id) }}" class="btn btn-outline-secondary btn-sm">Applicants</a>
+              {% if item.drive.status != 'closed' %}
+              <a href="{{ url_for('company.edit_drive', drive_id=item.drive.id) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i></a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state card-body">
+    <div class="empty-icon">💼</div>
+    <h4>No drives posted yet</h4>
+    <p><a href="{{ url_for('company.create_drive') }}">Post your first drive</a> to start recruiting.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

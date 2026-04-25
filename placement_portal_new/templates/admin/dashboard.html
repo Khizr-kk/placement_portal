@@ -1,0 +1,141 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Admin Panel</div>
+<a class="sidebar-link active" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('admin.companies') }}"><i class="bi bi-building"></i> Companies</a>
+<a class="sidebar-link" href="{{ url_for('admin.students') }}"><i class="bi bi-people"></i> Students</a>
+<a class="sidebar-link" href="{{ url_for('admin.drives') }}"><i class="bi bi-briefcase"></i> Drives</a>
+<a class="sidebar-link" href="{{ url_for('admin.applications') }}"><i class="bi bi-file-earmark-text"></i> Applications</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Dashboard</h2>
+  <p>Overview of placement activity</p>
+</div>
+
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-value">{{ total_students }}</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-building-check"></i></div>
+      <div class="stat-value">{{ total_companies }}</div>
+      <div class="stat-label">Active Companies</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon cyan"><i class="bi bi-briefcase-fill"></i></div>
+      <div class="stat-value">{{ total_drives }}</div>
+      <div class="stat-label">Total Drives</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-trophy-fill"></i></div>
+      <div class="stat-value">{{ selected_count }}</div>
+      <div class="stat-label">Students Selected</div>
+    </div>
+  </div>
+</div>
+
+<!-- PENDING ALERTS -->
+{% if pending_companies > 0 or pending_drives > 0 %}
+<div class="row g-3 mb-4">
+  {% if pending_companies > 0 %}
+  <div class="col-md-6">
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-0">
+      <i class="bi bi-hourglass-split"></i>
+      <span><strong>{{ pending_companies }}</strong> company registration(s) awaiting approval.</span>
+      <a href="{{ url_for('admin.companies') }}?status=pending" class="btn btn-warning btn-sm ms-auto">Review</a>
+    </div>
+  </div>
+  {% endif %}
+  {% if pending_drives > 0 %}
+  <div class="col-md-6">
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-0">
+      <i class="bi bi-hourglass-split"></i>
+      <span><strong>{{ pending_drives }}</strong> placement drive(s) awaiting approval.</span>
+      <a href="{{ url_for('admin.drives') }}?status=pending" class="btn btn-primary btn-sm ms-auto">Review</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- RECENT DATA -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">Recent Drives</div>
+      <div class="card-body p-0">
+        {% if recent_drives %}
+        <div class="table-responsive" style="border:none;border-radius:0;">
+          <table class="table mb-0">
+            <thead><tr><th>Title</th><th>Company</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for drive in recent_drives %}
+              <tr>
+                <td><a href="{{ url_for('admin.view_drive', drive_id=drive.id) }}" style="color:var(--text-primary);font-weight:500;">{{ drive.job_title }}</a></td>
+                <td style="color:var(--text-secondary);">{{ drive.company.company_name }}</td>
+                <td><span class="badge badge-{{ drive.status }}">{{ drive.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-icon">📋</div><p>No drives yet</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">Recent Applications</div>
+      <div class="card-body p-0">
+        {% if recent_applications %}
+        <div class="table-responsive" style="border:none;border-radius:0;">
+          <table class="table mb-0">
+            <thead><tr><th>Student</th><th>Drive</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for app in recent_applications %}
+              <tr>
+                <td style="font-weight:500;">{{ app.student.full_name }}</td>
+                <td style="color:var(--text-secondary);font-size:.85rem;">{{ app.drive.job_title }}</td>
+                <td><span class="badge badge-{{ app.status }}">{{ app.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-icon">📄</div><p>No applications yet</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APPLICATION STATUS SUMMARY -->
+<div class="row g-3 mt-2">
+  {% for status, count in app_status_counts.items() %}
+  <div class="col-6 col-md-3">
+    <div class="card text-center" style="padding:1.25rem;">
+      <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;">{{ count }}</div>
+      <div><span class="badge badge-{{ status }}">{{ status }}</span></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

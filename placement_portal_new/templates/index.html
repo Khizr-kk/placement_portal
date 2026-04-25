@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Placement Portal — Home{% endblock %}
+
+{% block layout %}
+<div style="min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:4rem 2rem; background:var(--bg-base);">
+
+  <div style="max-width:700px; margin:0 auto; text-align:center;">
+
+    <p class="hero-kicker">Welcome</p>
+    <h1 class="hero-title" style="font-size:clamp(2.2rem,5vw,3.5rem); margin-bottom:1rem;">
+      Your Career Starts<br><em>Right Here.</em>
+    </h1>
+    <p style="color:var(--text-secondary); font-size:1.05rem; max-width:480px; margin:0 auto 3rem;">
+      A unified placement management system for students, companies, and administrators.
+    </p>
+
+    <div class="row g-3 justify-content-center">
+      <div class="col-12 col-sm-4">
+        <a href="{{ url_for('auth.register_student') }}" class="role-card">
+          <span class="role-icon">🎓</span>
+          <h3>Student</h3>
+          <p>Apply to drives, track applications</p>
+        </a>
+      </div>
+      <div class="col-12 col-sm-4">
+        <a href="{{ url_for('auth.register_company') }}" class="role-card">
+          <span class="role-icon">🏢</span>
+          <h3>Company</h3>
+          <p>Post drives, manage applicants</p>
+        </a>
+      </div>
+      <div class="col-12 col-sm-4">
+        <a href="{{ url_for('auth.login') }}" class="role-card">
+          <span class="role-icon">⚙️</span>
+          <h3>Admin</h3>
+          <p>Oversee everything, approve requests</p>
+        </a>
+      </div>
+    </div>
+
+    <p style="margin-top:2.5rem; color:var(--text-muted); font-size:0.875rem;">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}

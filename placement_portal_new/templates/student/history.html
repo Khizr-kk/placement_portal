@@ -1,0 +1,44 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}History{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Student</div>
+<a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('student.drives') }}"><i class="bi bi-briefcase"></i> Browse Drives</a>
+<a class="sidebar-link" href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a class="sidebar-link active" href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
+<a class="sidebar-link" href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Application History</h2>
+  <p>Complete timeline of your placement journey</p>
+</div>
+
+{% if applications %}
+<div class="card">
+  <div class="table-responsive" style="border:none;border-radius:var(--radius-lg);">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Drive</th><th>Company</th><th>Package</th><th>Applied On</th><th>Status</th><th>Remarks</th></tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td style="font-weight:600;">{{ app.drive.job_title }}</td>
+          <td style="color:var(--text-secondary);">{{ app.drive.company.company_name }}</td>
+          <td style="color:var(--success);font-weight:600;">{{ "₹%.1f LPA"|format(app.drive.package_lpa) if app.drive.package_lpa else '—' }}</td>
+          <td style="color:var(--text-muted);font-size:.85rem;">{{ app.application_date.strftime('%d %b %Y') }}</td>
+          <td><span class="badge badge-{{ app.status }}">{{ app.status }}</span></td>
+          <td style="color:var(--text-muted);font-size:.85rem;">{{ app.remarks or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state card"><div class="card-body"><div class="empty-icon">📜</div><h4>No history yet</h4><p>Your application history will appear here.</p></div></div>
+{% endif %}
+{% endblock %}

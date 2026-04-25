@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Company Registration — Placement Portal{% endblock %}
+
+{% block layout %}
+<div style="min-height:100vh; background:var(--bg-base); display:flex; align-items:center; justify-content:center; padding:3rem 1rem;">
+  <div style="width:100%; max-width:580px;">
+
+    <div style="text-align:center; margin-bottom:2rem;">
+      <a href="{{ url_for('auth.index') }}" style="color:var(--text-muted);font-size:.85rem;">
+        <i class="bi bi-arrow-left me-1"></i>Back to home
+      </a>
+      <h2 style="font-family:var(--font-head);font-weight:800;margin-top:1rem;margin-bottom:.3rem;">Register Your Company</h2>
+      <p style="color:var(--text-secondary);font-size:.9rem;">Your registration will be reviewed by admin before activation.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} mb-3">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <div class="card-body" style="padding:2rem;">
+        <form method="POST" action="{{ url_for('auth.register_company') }}">
+
+          <p style="font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-bottom:1rem;">Account Details</p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Username</label>
+              <input type="text" name="username" class="form-control" placeholder="acme_hr" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Login Email</label>
+              <input type="email" name="email" class="form-control" placeholder="hr@acme.com" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Choose a strong password" required />
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <p style="font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-bottom:1rem;">Company Information</p>
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Company Name</label>
+              <input type="text" name="company_name" class="form-control" placeholder="Acme Technologies Pvt. Ltd." required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Industry</label>
+              <select name="industry" class="form-select">
+                <option value="">Select industry</option>
+                <option>Information Technology</option>
+                <option>Finance & Banking</option>
+                <option>Consulting</option>
+                <option>E-commerce</option>
+                <option>Manufacturing</option>
+                <option>Healthcare</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Website</label>
+              <input type="url" name="website" class="form-control" placeholder="https://acme.com" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">HR Contact Name</label>
+              <input type="text" name="hr_contact_name" class="form-control" placeholder="Priya Mehta" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">HR Email</label>
+              <input type="email" name="hr_email" class="form-control" placeholder="priya@acme.com" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">HR Phone</label>
+              <input type="tel" name="hr_phone" class="form-control" placeholder="+91 9876543210" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">About the Company</label>
+              <textarea name="description" class="form-control" rows="3" placeholder="Brief description of your company and what you do..."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 btn-lg mt-4">Submit for Approval</button>
+        </form>
+
+        <p style="text-align:center;margin-top:1.25rem;color:var(--text-muted);font-size:.875rem;">
+          Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

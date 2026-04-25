@@ -1,0 +1,61 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Applications — Admin{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Admin Panel</div>
+<a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('admin.companies') }}"><i class="bi bi-building"></i> Companies</a>
+<a class="sidebar-link" href="{{ url_for('admin.students') }}"><i class="bi bi-people"></i> Students</a>
+<a class="sidebar-link" href="{{ url_for('admin.drives') }}"><i class="bi bi-briefcase"></i> Drives</a>
+<a class="sidebar-link active" href="{{ url_for('admin.applications') }}"><i class="bi bi-file-earmark-text"></i> Applications</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>All Applications</h2>
+  <p>Overview of every application in the system</p>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body" style="padding:1rem 1.5rem;">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All</option>
+          <option value="applied"      {% if status_filter=='applied' %}selected{% endif %}>Applied</option>
+          <option value="shortlisted"  {% if status_filter=='shortlisted' %}selected{% endif %}>Shortlisted</option>
+          <option value="selected"     {% if status_filter=='selected' %}selected{% endif %}>Selected</option>
+          <option value="rejected"     {% if status_filter=='rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if applications %}
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr><th>Student</th><th>Drive</th><th>Company</th><th>Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td style="font-weight:500;">{{ app.student.full_name }}</td>
+        <td style="color:var(--text-secondary);">{{ app.drive.job_title }}</td>
+        <td style="color:var(--text-muted);font-size:.85rem;">{{ app.drive.company.company_name }}</td>
+        <td style="color:var(--text-muted);font-size:.85rem;">{{ app.application_date.strftime('%d %b %Y') }}</td>
+        <td><span class="badge badge-{{ app.status }}">{{ app.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state card"><div class="card-body"><div class="empty-icon">📄</div><h4>No applications found</h4></div></div>
+{% endif %}
+{% endblock %}

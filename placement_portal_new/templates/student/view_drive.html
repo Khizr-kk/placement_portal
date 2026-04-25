@@ -1,0 +1,81 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}{{ drive.job_title }}{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Student</div>
+<a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link active" href="{{ url_for('student.drives') }}"><i class="bi bi-briefcase"></i> Browse Drives</a>
+<a class="sidebar-link" href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a class="sidebar-link" href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
+<a class="sidebar-link" href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('student.drives') }}" style="color:var(--text-muted);font-size:.875rem;"><i class="bi bi-arrow-left me-1"></i>Back to Drives</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h3 style="margin-bottom:.3rem;">{{ drive.job_title }}</h3>
+        <p style="color:var(--text-secondary);margin-bottom:1.25rem;">{{ drive.company.company_name }}</p>
+
+        <div class="row g-2" style="font-size:.875rem;margin-bottom:1.5rem;">
+          <div class="col-6" style="color:var(--text-muted);">Package</div>
+          <div class="col-6" style="text-align:right;color:var(--success);font-weight:700;">{{ "₹%.1f LPA"|format(drive.package_lpa) if drive.package_lpa else '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Type</div>
+          <div class="col-6" style="text-align:right;">{{ drive.job_type or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Location</div>
+          <div class="col-6" style="text-align:right;">{{ drive.location or '—' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Min CGPA</div>
+          <div class="col-6" style="text-align:right;">{{ drive.min_cgpa or 'None' }}</div>
+          <div class="col-6" style="color:var(--text-muted);">Deadline</div>
+          <div class="col-6" style="text-align:right;">{{ drive.application_deadline.strftime('%d %b %Y') }}</div>
+        </div>
+
+        {% if existing %}
+          <div class="alert alert-info mb-0" style="font-size:.875rem;">
+            <i class="bi bi-check-circle me-1"></i>Applied on {{ existing.application_date.strftime('%d %b %Y') }}
+            <br>Status: <strong>{{ existing.status }}</strong>
+            {% if existing.remarks %}<br>Remarks: {{ existing.remarks }}{% endif %}
+          </div>
+        {% else %}
+          <!-- APPLY FORM -->
+          <form method="POST" action="{{ url_for('student.apply', drive_id=drive.id) }}">
+            <div class="mb-3">
+              <label class="form-label">Cover Letter <span style="color:var(--text-muted);font-weight:400;">(optional)</span></label>
+              <textarea name="cover_letter" class="form-control" rows="4" placeholder="Tell the company why you're a great fit…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">Submit Application</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header">Job Description</div>
+      <div class="card-body" style="white-space:pre-line;color:var(--text-secondary);font-size:.9rem;line-height:1.7;">{{ drive.job_description }}</div>
+    </div>
+    {% if drive.eligibility_criteria %}
+    <div class="card mb-3">
+      <div class="card-header">Eligibility Criteria</div>
+      <div class="card-body" style="white-space:pre-line;color:var(--text-secondary);font-size:.9rem;">{{ drive.eligibility_criteria }}</div>
+    </div>
+    {% endif %}
+    {% if drive.required_skills %}
+    <div class="card">
+      <div class="card-header">Required Skills</div>
+      <div class="card-body">
+        {% for skill in drive.required_skills.split(',') %}
+        <span style="display:inline-block;background:var(--bg-surface);border:1px solid var(--border);border-radius:99px;padding:.3rem .9rem;font-size:.8rem;color:var(--text-secondary);margin:.2rem .15rem;">{{ skill.strip() }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

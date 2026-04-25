@@ -1,0 +1,87 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Company Profile{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-label">Company</div>
+<a class="sidebar-link" href="{{ url_for('company.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+<a class="sidebar-link" href="{{ url_for('company.drives') }}"><i class="bi bi-briefcase"></i> My Drives</a>
+<a class="sidebar-link" href="{{ url_for('company.create_drive') }}"><i class="bi bi-plus-circle"></i> Post Drive</a>
+<a class="sidebar-link active" href="{{ url_for('company.profile') }}"><i class="bi bi-building"></i> Company Profile</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Company Profile</h2>
+  <p>Keep your company information accurate and up to date</p>
+</div>
+
+<form method="POST" action="{{ url_for('company.profile') }}">
+  <div class="row g-4">
+
+    <div class="col-lg-4">
+      <div class="card text-center" style="padding:2rem 1.5rem;">
+        <div style="width:72px;height:72px;border-radius:var(--radius-md);background:var(--accent-glow);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.8rem;">
+          🏢
+        </div>
+        <h3 style="margin-bottom:.25rem;">{{ company.company_name }}</h3>
+        <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:.5rem;">{{ company.industry or 'Industry not set' }}</p>
+        <span class="badge badge-{{ company.approval_status }}">{{ company.approval_status }}</span>
+
+        {% if company.website %}
+        <div style="margin-top:1rem;">
+          <a href="{{ company.website }}" target="_blank" class="btn btn-outline-secondary btn-sm w-100">
+            <i class="bi bi-globe me-1"></i>Visit Website
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">Edit Details</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Company Name</label>
+              <input type="text" name="company_name" class="form-control" value="{{ company.company_name }}" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Industry</label>
+              <select name="industry" class="form-select">
+                <option value="">Select</option>
+                {% for ind in ['Information Technology','Finance & Banking','Consulting','E-commerce','Manufacturing','Healthcare','Other'] %}
+                <option {% if company.industry == ind %}selected{% endif %}>{{ ind }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Website</label>
+              <input type="url" name="website" class="form-control" value="{{ company.website or '' }}" placeholder="https://…" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">HR Contact Name</label>
+              <input type="text" name="hr_contact_name" class="form-control" value="{{ company.hr_contact_name or '' }}" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">HR Email</label>
+              <input type="email" name="hr_email" class="form-control" value="{{ company.hr_email or '' }}" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">HR Phone</label>
+              <input type="tel" name="hr_phone" class="form-control" value="{{ company.hr_phone or '' }}" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">About the Company</label>
+              <textarea name="description" class="form-control" rows="4">{{ company.description or '' }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg mt-3">Save Changes</button>
+    </div>
+
+  </div>
+</form>
+{% endblock %}

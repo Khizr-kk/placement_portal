@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — Placement Portal{% endblock %}
+
+{% block layout %}
+<div class="hero-split">
+
+  <!-- LEFT PANEL -->
+  <div class="hero-left">
+    <div style="position:relative;z-index:1;">
+      <p class="hero-kicker">Placement Portal</p>
+      <h1 class="hero-title">
+        Launch your<br>career <em>today.</em>
+      </h1>
+      <p class="hero-sub">
+        Connect with top companies, track your applications, and land your dream role — all in one place.
+      </p>
+      <div class="hero-pills">
+        <span class="hero-pill"><i class="bi bi-mortarboard me-1"></i>Students</span>
+        <span class="hero-pill"><i class="bi bi-building me-1"></i>Companies</span>
+        <span class="hero-pill"><i class="bi bi-shield-check me-1"></i>Admins</span>
+      </div>
+
+      <div style="margin-top:3rem; display:flex; gap:2rem;">
+        <div>
+          <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--text-primary);">500+</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Students placed</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--text-primary);">80+</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Partner companies</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--text-primary);">₹18L</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Avg. package</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="hero-right">
+    <div style="max-width:360px; width:100%;">
+
+      <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.75rem;margin-bottom:0.3rem;">Welcome back.</h2>
+      <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:2rem;">Sign in to your account to continue.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} mb-3">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="mb-3">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-select" required>
+            <option value="" disabled selected>Select your role</option>
+            <option value="student">Student</option>
+            <option value="company">Company / HR</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email address</label>
+          <input type="email" name="email" class="form-control" placeholder="you@example.com" required />
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 btn-lg">Sign In</button>
+      </form>
+
+      <hr class="divider" style="margin:1.75rem 0;" />
+
+      <p style="text-align:center;color:var(--text-muted);font-size:0.875rem;">
+        New student? <a href="{{ url_for('auth.register_student') }}">Register here</a>
+      </p>
+      <p style="text-align:center;color:var(--text-muted);font-size:0.875rem;margin-top:0.4rem;">
+        Represent a company? <a href="{{ url_for('auth.register_company') }}">Register company</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
